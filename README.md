@@ -29,11 +29,26 @@ Every file corresponds to its respective package.
 ### Prerequisites
 
 * bash
-* docker
+* Docker, with the Buildx plugin for local image builds
 
 ### Build Image
 
 * `./makeimage.sh target variant [addin [addin] [addin] ...]`
+
+`build.sh` uses an image for the exact target, variant and addins you pass.
+The [CI workflow](.github/workflows/build.yml) publishes the image combinations
+in its `build_targets` matrix. Its `build_ffmpeg` matrix lists the combinations
+built as FFmpeg archives by CI. A release addin can be available even when the
+image for a particular variant is missing.
+
+If Docker reports `manifest unknown` for your combination, build its image
+locally first. Use the same target, variant and addins in the same order for
+both commands. This example uses the `4.4` addin for `win64 gpl-shared`.
+
+```sh
+./makeimage.sh win64 gpl-shared 4.4
+./build.sh win64 gpl-shared 4.4
+```
 
 ### Build FFmpeg
 
@@ -63,6 +78,6 @@ Available variants:
 * `nonfree-shared` Same again, but with the nonfree set of dependencies.
 
 All of those can be optionally combined with any combination of addins:
-* `4.4`/`5.0`/`5.1`/`6.0`/`6.1`/`7.0`/`7.1`/`8.0`/`8.1`/`9.0` to build from the respective release branch instead of master.
+* `4.3`/`4.4`/`5.0`/`5.1`/`6.0`/`6.1`/`7.0`/`7.1`/`8.0`/`8.1`/`9.0` to build from the respective release branch instead of master.
 * `debug` to not strip debug symbols from the binaries. This increases the output size by about 250MB.
 * `lto` build all dependencies and ffmpeg with -flto=auto (HIGHLY EXPERIMENTAL, broken for Windows, sometimes works for Linux)
